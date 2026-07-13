@@ -1,0 +1,31 @@
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="/" class="logo">SecretGallary</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/personal-info">Info</a></li>
+      <% if (user) { %>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/gallery">Gallery</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      <% } else { %>
+        <li><a href="/signup">Sign Up</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/admin-login">Admin</a></li>
+      <% } %>
+    </ul>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">&#9776;</button>
+  </div>
+</nav>
+
+<script>
+  function toggleMobileMenu() {
+    document.getElementById('navLinks').classList.toggle('active');
+  }
+
+  function logout() {
+    fetch('/api/logout', { method: 'POST' })
+      .then(() => window.location.href = '/');
+  }
+</script>

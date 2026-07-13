@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Personal Info - SecretGallary', pageDescription: 'Personal information and profile details' }) %>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader"></div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="section" style="padding-top: 8rem;">
+      <div class="section-title">Personal Info</div>
+      <div class="section-subtitle">Profile details and information</div>
+
+      <div class="gallery-grid" style="max-width: 1200px; margin: 0 auto;">
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">👤</div>
+          <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Name</h4>
+          <p style="color: var(--text-secondary);">Creative Developer</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">🎂</div>
+          <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">Age</h4>
+          <p style="color: var(--text-secondary);">25 Years</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">📅</div>
+          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">Birthday</h4>
+          <p style="color: var(--text-secondary);">March 16, 1999</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">📍</div>
+          <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Location</h4>
+          <p style="color: var(--text-secondary);">Digital Nomad</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">📧</div>
+          <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">Email</h4>
+          <p style="color: var(--text-secondary);">hello@secretgallary.com</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">📱</div>
+          <h4 style="color: var(--accent); margin-bottom: 0.5rem;">Contact</h4>
+          <p style="color: var(--text-secondary);">+1 (555) 123-4567</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">🎨</div>
+          <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Hobbies</h4>
+          <p style="color: var(--text-secondary);">Photography, Design, Coding, Travel</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2rem; margin-bottom: 1rem;">🎓</div>
+          <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">Education</h4>
+          <p style="color: var(--text-secondary);">Computer Science & Digital Arts</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Admin Dashboard - SecretGallary' }) %>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader"></div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="section" style="padding-top: 8rem;">
+      <div class="section-title">Admin Dashboard</div>
+      <div class="section-subtitle">Manage your gallery platform</div>
+
+      <div class="dashboard-grid" id="stats-grid">
+        <div class="stat-card">
+          <h3>Total Users</h3>
+          <div class="value" id="stat-users">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Images</h3>
+          <div class="value" id="stat-images">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Videos</h3>
+          <div class="value" id="stat-videos">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Storage Used</h3>
+          <div class="value" id="stat-storage">-</div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <div class="card">
+          <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Upload Media</h3>
+          <form id="uploadForm" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="title">Title</label>
+              <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="category_id">Category</label>
+              <select id="category_id" name="category_id">
+                <option value="">Select category</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="images">Images</label>
+              <input type="file" id="images" name="image" accept="image/*" multiple>
+            </div>
+            <div class="form-group">
+              <label for="videos">Videos</label>
+              <input type="file" id="videos" name="video" accept="video/*" multiple>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Upload</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Create Category</h3>
+          <form id="categoryForm">
+            <div class="form-group">
+              <label for="categoryName">Category Name</label>
+              <input type="text" id="categoryName" name="name" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Category</button>
+          </form>
+
+          <h4 style="margin: 2rem 0 1rem;">Existing Categories</h4>
+          <div id="categoriesList" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Recent Uploads</h3>
+        <div id="recentUploads" style="overflow-x: auto;">
+          <p style="color: var(--text-secondary);">Loading...</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">User Management</h3>
+        <div id="usersList" style="overflow-x: auto;">
+          <p style="color: var(--text-secondary);">Loading...</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Site Settings</h3>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label for="site_title">Website Title</label>
+            <input type="text" id="site_title" name="site_title" value="SecretGallary">
+          </div>
+          <div class="form-group">
+            <label for="theme_color">Theme Color</label>
+            <input type="color" id="theme_color" name="theme_color" value="#8b5cf6">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Save Settings</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="/js/main.js"></script>
+  <script>
+    async function loadStats() {
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      if (data.stats) {
+        document.getElementById('stat-users').textContent = data.stats.totalUsers;
+        document.getElementById('stat-images').textContent = data.stats.totalImages;
+        document.getElementById('stat-videos').textContent = data.stats.totalVideos;
+        const mb = (data.stats.storageUsage / (1024 * 1024)).toFixed(2);
+        document.getElementById('stat-storage').textContent = mb + ' MB';
+      }
+    }
+
+    async function loadCategories() {
+      const res = await fetch('/api/categories');
+      const data = await res.json();
+      const select = document.getElementById('category_id');
+      select.innerHTML = '<option value="">Select category</option>' +
+        data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      const list = document.getElementById('categoriesList');
+      list.innerHTML = data.categories.map(c => `
+        <span style="background: var(--bg-glass); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+          ${c.name}
+          <button onclick="deleteCategory(${c.id})" style="background: none; border: none; color: var(--secondary); cursor: pointer; font-size: 1rem;">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    async function loadRecentUploads() {
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      const container = document.getElementById('recentUploads');
+      if (data.recentUploads && data.recentUploads.length > 0) {
+        container.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Title</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Type</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Category</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Date</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.recentUploads.map(m => `
+                <tr style="border-bottom: 1px solid var(--border);">
+                  <td style="padding: 1rem;">${m.title}</td>
+                  <td style="padding: 1rem; text-transform: capitalize;">${m.filetype}</td>
+                  <td style="padding: 1rem;">${m.category_name || '-'}</td>
+                  <td style="padding: 1rem; color: var(--text-secondary);">${new Date(m.created_at).toLocaleDateString()}</td>
+                  <td style="padding: 1rem;">
+                    <button onclick="deleteMedia(${m.id})" style="background: var(--secondary); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        container.innerHTML = '<p style="color: var(--text-secondary);">No uploads yet.</p>';
+      }
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users');
+      const data = await res.json();
+      const container = document.getElementById('usersList');
+      if (data.users && data.users.length > 0) {
+        container.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Username</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Email</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Role</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Joined</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.users.map(u => `
+                <tr style="border-bottom: 1px solid var(--border);">
+                  <td style="padding: 1rem;">${u.username}</td>
+                  <td style="padding: 1rem; color: var(--text-secondary);">${u.email}</td>
+                  <td style="padding: 1rem; text-transform: capitalize;">${u.role}</td>
+                  <td style="padding: 1rem; color: var(--text-secondary);">${new Date(u.created_at).toLocaleDateString()}</td>
+                  <td style="padding: 1rem;">
+                    <button onclick="deleteUser(${u.id})" style="background: var(--secondary); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        container.innerHTML = '<p style="color: var(--text-secondary);">No users found.</p>';
+      }
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const result = await res.json();
+      if (res.ok) {
+        alert('Upload successful!');
+        e.target.reset();
+        loadStats();
+        loadRecentUploads();
+      } else {
+        alert(result.error || 'Upload failed');
+      }
+    });
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const res = await fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(formData))
+      });
+      const result = await res.json();
+      if (res.ok) {
+        e.target.reset();
+        loadCategories();
+      } else {
+        alert(result.error || 'Failed to create category');
+      }
+    });
+
+    async function deleteMedia(id) {
+      if (!confirm('Delete this media?')) return;
+      const res = await fetch(`/api/admin/media/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadStats();
+        loadRecentUploads();
+      }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete this user?')) return;
+      const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadUsers();
+        loadStats();
+      }
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Delete this category?')) return;
+      const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadCategories();
+      }
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+      if (res.ok) {
+        alert('Settings saved!');
+      } else {
+        alert(result.error || 'Failed to save settings');
+      }
+    });
+
+    loadStats();
+    loadCategories();
+    loadRecentUploads();
+    loadUsers();
+  </script>
+</body>
+</html>

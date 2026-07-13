@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Gallery - SecretGallary' }) %>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader"></div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="section" style="padding-top: 8rem;">
+      <div class="section-title">Gallery</div>
+      <div class="section-subtitle">Explore our curated collection</div>
+
+      <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center;">
+          <div class="search-bar" style="flex: 1; min-width: 250px; max-width: 400px; margin: 0;">
+            <input type="text" id="searchInput" placeholder="Search gallery..." oninput="filterGallery()">
+          </div>
+          <select id="categoryFilter" onchange="filterGallery()" style="padding: 0.9rem 1.2rem; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 50px; color: var(--text-primary);">
+            <option value="">All Categories</option>
+          </select>
+          <select id="sortFilter" onchange="filterGallery()" style="padding: 0.9rem 1.2rem; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 50px; color: var(--text-primary);">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="alpha">Alphabetical</option>
+          </select>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <p style="color: var(--text-secondary); text-align: center; grid-column: 1/-1;">Loading gallery...</p>
+        </div>
+
+        <div id="loadMore" style="text-align: center; margin-top: 2rem; display: none;">
+          <button class="btn btn-secondary" onclick="loadMore()">Load More</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <div class="lightbox-content" id="lightbox-content"></div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let currentOffset = 0;
+    const limit = 12;
+
+    async function loadCategories() {
+      const res = await fetch('/api/categories');
+      const data = await res.json();
+      const select = document.getElementById('categoryFilter');
+      select.innerHTML = '<option value="">All Categories</option>' +
+        data.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+    }
+
+    async function loadGallery(reset = true) {
+      if (reset) currentOffset = 0;
+      const search = document.getElementById('searchInput').value;
+      const category = document.getElementById('categoryFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      const params = new URLSearchParams({ limit, offset: currentOffset, search, category, sort });
+      const res = await fetch(`/api/media?${params}`);
+      const data = await res.json();
+      const grid = document.getElementById('galleryGrid');
+
+      if (reset) grid.innerHTML = '';
+
+      if (data.media.length === 0 && reset) {
+        grid.innerHTML = '<p style="color: var(--text-secondary); text-align: center; grid-column: 1/-1;">No media found.</p>';
+        document.getElementById('loadMore').style.display = 'none';
+        return;
+      }
+
+      const html = data.media.map(item => `
+        <div class="gallery-item" onclick="openLightbox('${item.filepath}', '${item.filetype}', '${item.title}', '${item.description || ''}')">
+          ${item.filetype === 'image'
+            ? `<img src="${item.filepath}" alt="${item.title}" loading="lazy">`
+            : `<video src="${item.filepath}" muted></video>`
+          }
+          <div class="gallery-overlay">
+            <h3>${item.title}</h3>
+            <p>${item.category_name || 'Uncategorized'}</p>
+          </div>
+        </div>
+      `).join('');
+
+      if (reset) {
+        grid.innerHTML = html;
+      } else {
+        grid.insertAdjacentHTML('beforeend', html);
+      }
+
+      document.getElementById('loadMore').style.display = data.hasMore ? 'block' : 'none';
+    }
+
+    function filterGallery() {
+      currentOffset = 0;
+      loadGallery(true);
+    }
+
+    function loadMore() {
+      currentOffset += limit;
+      loadGallery(false);
+    }
+
+    loadCategories();
+    loadGallery();
+  </script>
+</body>
+</html>

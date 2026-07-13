@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'About Me - SecretGallary', pageDescription: 'Learn more about SecretGallary and its creator' }) %>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader"></div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="section" style="padding-top: 8rem;">
+      <div class="section-title">About Me</div>
+      <div class="section-subtitle">The story behind SecretGallary</div>
+
+      <div class="card" style="max-width: 800px; margin: 0 auto 3rem; text-align: center;">
+        <div style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+          👤
+        </div>
+        <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 1rem;">Creative Visionary</h2>
+        <p style="color: var(--text-secondary); line-height: 1.8;">
+          Welcome to SecretGallary, a premium platform dedicated to showcasing extraordinary visual content.
+          I believe in the power of imagery to tell stories, evoke emotions, and create connections.
+          This platform represents my passion for photography, design, and creating immersive digital experiences.
+        </p>
+      </div>
+
+      <div style="max-width: 1200px; margin: 0 auto;">
+        <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 2rem; text-align: center;">Skills & Expertise</h3>
+        <div class="gallery-grid">
+          <div class="card">
+            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Photography</h4>
+            <p style="color: var(--text-secondary);">Professional photography with a focus on artistic composition and lighting.</p>
+          </div>
+          <div class="card">
+            <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">UI/UX Design</h4>
+            <p style="color: var(--text-secondary);">Creating intuitive and beautiful user interfaces with premium aesthetics.</p>
+          </div>
+          <div class="card">
+            <h4 style="color: var(--accent); margin-bottom: 0.5rem;">Web Development</h4>
+            <p style="color: var(--text-secondary);">Building performant, secure, and scalable web applications.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="max-width: 800px; margin: 5rem auto 0;">
+        <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 2rem; text-align: center;">Journey</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h4 style="color: var(--primary);">2024 - Platform Launch</h4>
+            <p style="color: var(--text-secondary);">Launched SecretGallary with a vision for premium gallery experiences.</p>
+          </div>
+          <div class="timeline-item">
+            <h4 style="color: var(--secondary);">2023 - Creative Expansion</h4>
+            <p style="color: var(--text-secondary);">Expanded skills in advanced photography techniques and digital art.</p>
+          </div>
+          <div class="timeline-item">
+            <h4 style="color: var(--accent);">2022 - Foundation</h4>
+            <p style="color: var(--text-secondary);">Started journey in web development and digital design.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

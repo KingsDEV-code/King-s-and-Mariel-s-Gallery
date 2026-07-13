@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'SecretGallary - Home', pageDescription: 'Welcome to SecretGallary - A premium gallery platform' }) %>
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loader"></div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <h1>SecretGallary</h1>
+        <p>Discover extraordinary visuals in a premium gallery experience. Curated collections, stunning imagery, and seamless exploration.</p>
+        <div class="hero-buttons">
+          <a href="/gallery" class="btn btn-primary">Explore Gallery</a>
+          <a href="/signup" class="btn btn-secondary">Get Started</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-title">Featured Collection</div>
+      <div class="section-subtitle">Handpicked visuals from our curated gallery</div>
+      <div class="gallery-grid" id="featured-gallery">
+        <div class="card" style="display: flex; align-items: center; justify-content: center; min-height: 300px; color: var(--text-secondary);">
+          <p>Loading featured content...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <div class="lightbox-content" id="lightbox-content"></div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    async function loadFeatured() {
+      try {
+        const res = await fetch('/api/media?limit=6&sort=newest');
+        const data = await res.json();
+        const grid = document.getElementById('featured-gallery');
+        if (data.media.length === 0) {
+          grid.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center;">No media available yet. Admin will upload content soon.</p>';
+          return;
+        }
+        grid.innerHTML = data.media.map(item => `
+          <div class="gallery-item" onclick="openLightbox('${item.filepath}', '${item.filetype}', '${item.title}', '${item.description || ''}')">
+            ${item.filetype === 'image'
+              ? `<img src="${item.filepath}" alt="${item.title}" loading="lazy">`
+              : `<video src="${item.filepath}" muted></video>`
+            }
+            <div class="gallery-overlay">
+              <h3>${item.title}</h3>
+              <p>${item.category_name || 'Uncategorized'}</p>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load featured:', err);
+      }
+    }
+    loadFeatured();
+  </script>
+</body>
+</html>
