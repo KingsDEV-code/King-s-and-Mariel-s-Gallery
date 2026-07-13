@@ -1,6 +1,6 @@
-const { requireAuthJWT, requireAdminJWT } = require('../lib/auth');
-const { pool, ensureInitialized, hashPassword, comparePassword, signToken } = require('../lib/db');
-const { uploadToCloudinary, deleteFromCloudinary } = require('../lib/cloudinary');
+const { requireAuthJWT, requireAdminJWT } = require('./lib/auth');
+const { pool, ensureInitialized, hashPassword, comparePassword, signToken } = require('./lib/db');
+const { uploadToCloudinary, deleteFromCloudinary } = require('./lib/cloudinary');
 
 ensureInitialized().catch(console.error);
 
@@ -21,7 +21,7 @@ function parseBody(req) {
 }
 
 module.exports = async (req, res) => {
-  const { method, url, query, body } = req;
+  const { method, url } = req;
   const path = url.split('?')[0];
   const segments = path.replace(/^\/api\/?/, '').split('/').filter(Boolean);
 
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
   if (segments[0] === 'auth' && method === 'GET' && segments[1] === 'me') {
     return handleMe(req, res);
   }
-  if (segments[0] === 'media' && method === 'GET') {
+  if (segments[0] === 'media' && method === 'GET' && !segments[1]) {
     return handleGetMedia(req, res);
   }
   if (segments[0] === 'media' && method === 'GET' && segments[1] && segments[1] !== 'upload') {
@@ -51,80 +51,13 @@ module.exports = async (req, res) => {
   }
   if (segments[0] === 'media' && method === 'POST' && segments[1] === 'upload') {
     req.body = await parseBody(req);
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
     return handleUpload(req, res);
   }
   if (segments[0] === 'media' && method === 'DELETE' && segments[1]) {
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleDeleteMedia(req, res);
-  }
-  if (segments[0] === 'media' && method === 'PUT' && segments[1]) {
-    req.body = await parseBody(req);
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleUpdateMedia(req, res);
-  }
-  if (segments[0] === 'categories' && method === 'GET') {
-    return handleGetCategories(req, res);
-  }
-  if (segments[0] === 'categories' && method === 'POST') {
-    req.body = await parseBody(req);
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleCreateCategory(req, res);
-  }
-  if (segments[0] === 'categories' && method === 'DELETE' && segments[1]) {
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleDeleteCategory(req, res);
-  }
-  if (segments[0] === 'admin' && segments[1] === 'users' && method === 'GET') {
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleGetUsers(req, res);
-  }
-  if (segments[0] === 'admin' && segments[1] === 'users' && method === 'DELETE' && segments[2]) {
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleDeleteUser(req, res);
-  }
-  if (segments[0] === 'admin' && segments[1] === 'stats' && method === 'GET') {
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleAdminStats(req, res);
-  }
-  if (segments[0] === 'admin' && segments[1] === 'settings' && method === 'POST') {
-    req.body = await parseBody(req);
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    const adminResult = require('../lib/auth').requireAdminJWT(req, res);
-    if (adminResult) return adminResult;
-    return handleSaveSettings(req, res);
-  }
-  if (segments[0] === 'download' && segments[1] && method === 'GET') {
-    const authResult = require('../lib/auth').requireAuthJWT(req, res);
-    if (authResult) return authResult;
-    return handleDownload(req, res);
-  }
-  if (segments[0] === 'media' && method === 'DELETE' && segments[1]) {
     const authErr = requireAuthJWT(req, res);
     if (authErr) return authErr;
     const adminErr = requireAdminJWT(req, res);
@@ -187,7 +120,7 @@ module.exports = async (req, res) => {
     return handleSaveSettings(req, res);
   }
   if (segments[0] === 'download' && segments[1] && method === 'GET') {
-    const authErr = (() => { requireAuthJWT(req, res); return null; })();
+    const authErr = requireAuthJWT(req, res);
     if (authErr) return authErr;
     return handleDownload(req, res);
   }
@@ -290,7 +223,6 @@ async function handleGetMedia(req, res) {
     if (search) {
       paramCount++;
       query += ` AND (m.title ILIKE $${paramCount} OR m.description ILIKE $${paramCount})`;
-      params.push(`%${search}%`, `%${search}%`);
       params.push(`%${search}%`);
     }
 
@@ -464,10 +396,9 @@ async function handleAdminStats(req, res) {
       SELECT m.*, u.username as uploaded_by_name
       FROM media m
       LEFT JOIN users u ON m.uploaded_by = u.id
-      WHERE m.uploaded_by = $1
       ORDER BY m.created_at DESC
       LIMIT 10
-    `, [req.user.id]);
+    `);
 
     return res.json({
       stats: {
