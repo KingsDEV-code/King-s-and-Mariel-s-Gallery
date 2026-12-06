@@ -1,12 +1,17 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Welcome to SecretGallary - A premium gallery platform">
-  <title>SecretGallary - Home</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07070b">
+<meta name="description" content="Welcome to SecretGallary - A premium gallery platform">
+<title>SecretGallary - Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+
 </head>
 <body>
   <div id="loading-screen">
@@ -16,68 +21,155 @@
   <div class="particles" id="particles"></div>
 
   <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="logo">SecretGallary</a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="personal-info.html">Info</a></li>
-        <li><a href="signup.html">Sign Up</a></li>
-        <li><a href="login.html">Login</a></li>
-        <li><a href="admin-login.html">Admin</a></li>
-      </ul>
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">&#9776;</button>
-    </div>
-  </nav>
+  <div class="nav-container">
+    <a href="/" class="logo">SecretGallary</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about.html">About</a></li>
+      <li><a href="/personal-info.html">Info</a></li>
+      
+        <li><a href="/signup.html">Sign Up</a></li>
+        <li><a href="/login.html">Login</a></li>
+        <li><a href="/admin-login.html">Admin</a></li>
+      
+    </ul>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false" onclick="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
 
   <main>
-    <div class="hero">
+    <section class="hero">
       <div class="hero-bg"></div>
-      <div class="hero-content">
-        <h1>SecretGallary</h1>
-        <p>Discover extraordinary visuals in a premium gallery experience. Curated collections, stunning imagery, and seamless exploration.</p>
-        <div class="hero-buttons">
-          <a href="signup.html" class="btn btn-primary">Get Started</a>
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="eyebrow"><span class="dot"></span>Private curated gallery</div>
+          <h1>Art, kept a little <em>secret.</em></h1>
+          <p>Discover extraordinary visuals in a premium gallery experience — curated collections, cinematic imagery, and a calm, seamless way to explore.</p>
+          <div class="hero-buttons">
+            <a href="/gallery.html" class="btn btn-primary">Explore Gallery</a>
+            <a href="/signup.html" class="btn btn-secondary">Get Started</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><strong>Curated</strong><span>Collections</span></div>
+            <div class="stat"><strong>4K</strong><span>Visual quality</span></div>
+            <div class="stat"><strong>Private</strong><span>Member access</span></div>
+          </div>
         </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orb"></div>
+          <div class="hero-frame">
+            <div class="hero-frame-art">
+              <span class="hero-frame-mark">SG</span>
+              <span class="hero-frame-caption">Curated edition</span>
+            </div>
+          </div>
+          <div class="floating-chip chip-a"><i></i>Cinematic stills</div>
+          <div class="floating-chip chip-b"><i></i>Members only</div>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">Scroll</div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Editorial</span><span>Cinematic</span><span>Curated</span><span>Private</span><span>Timeless</span><span>Visual stories</span>
+        <span>Editorial</span><span>Cinematic</span><span>Curated</span><span>Private</span><span>Timeless</span><span>Visual stories</span>
       </div>
     </div>
 
-    <section class="section">
-      <div class="section-title">Featured Collection</div>
-      <div class="section-subtitle">Handpicked visuals from our curated gallery</div>
-        <div class="gallery-grid" id="featured-gallery">
-          <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center;">Sign up or log in to view the gallery</p>
+    <section class="section" id="featured">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Featured <span class="grad">collection</span></div>
+          <p class="section-subtitle">Handpicked visuals from the archive — refreshed as new work arrives.</p>
         </div>
+        <a href="/gallery.html" class="link-arrow">View all <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="gallery-grid bento" id="featured-gallery">
+        <div class="card" style="display: flex; align-items: center; justify-content: center; min-height: 280px; color: var(--text-secondary);">
+          <p>Loading featured content...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-title">A slower, <span class="grad">richer</span> way to look</div>
+          <p class="section-subtitle">Every detail is considered, so the work — not the interface — holds your attention.</p>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-index">01</span>
+          <div class="feature-icon">✦</div>
+          <h3>Curated drops</h3>
+          <p>Small, deliberate collections instead of endless feeds. Each release is chosen to stand together.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">02</span>
+          <div class="feature-icon">◈</div>
+          <h3>Private by design</h3>
+          <p>Members-only access, secure accounts, and a quiet space away from the noise of public platforms.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">03</span>
+          <div class="feature-icon">◎</div>
+          <h3>Cinematic quality</h3>
+          <p>High-resolution stills and video, presented full-bleed with motion that never gets in the way.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="cta-band">
+        <h2>Step inside <span class="grad">the archive.</span></h2>
+        <p>Create an account to browse the full collection, or jump straight in and see what's on display today.</p>
+        <div class="hero-buttons">
+          <a href="/signup.html" class="btn btn-primary">Create your account</a>
+          <a href="/gallery.html" class="btn btn-secondary">Browse the gallery</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer" style="background: rgba(10,10,15,0.95); border-top: 1px solid var(--border); padding: 3rem 5% 2rem; margin-top: 5rem;">
-    <div style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
-      <div>
-        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">SecretGallary</h3>
-        <p style="color: var(--text-secondary); line-height: 1.8;">A premium gallery platform for discovering and sharing extraordinary visual content.</p>
-      </div>
-      <div>
-        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Quick Links</h4>
-        <ul style="list-style: none; color: var(--text-secondary); line-height: 2.5;">
-          <li><a href="index.html" style="color: inherit; text-decoration: none;">Home</a></li>
-          <li><a href="about.html" style="color: inherit; text-decoration: none;">About</a></li>
-          <li><a href="gallery.html" style="color: inherit; text-decoration: none;">Gallery</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Connect</h4>
-        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">IG</a>
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">TW</a>
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">FB</a>
-        </div>
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">SecretGallary</div>
+      <p>A premium gallery platform for discovering and sharing extraordinary visual content.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/gallery.html">Gallery</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="Twitter">TW</a>
+        <a href="#" aria-label="Facebook">FB</a>
       </div>
     </div>
-    <div style="max-width: 1400px; margin: 2rem auto 0; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted);">
-      <p>&copy; 2024 SecretGallary. All rights reserved.</p>
-    </div>
-  </footer>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2024 SecretGallary. All rights reserved.</span>
+    <span>Curated with care.</span>
+  </div>
+</footer>
+
 
   <div class="lightbox" id="lightbox">
     <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
@@ -90,12 +182,13 @@
       try {
         const res = await fetch('/api/media?limit=6&sort=newest');
         const data = await res.json();
+        const media = data && Array.isArray(data.media) ? data.media : [];
         const grid = document.getElementById('featured-gallery');
-        if (data.media.length === 0) {
-          grid.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center;">No media available yet.</p>';
+        if (media.length === 0) {
+          grid.innerHTML = '<p>No media available yet. The admin will upload content soon.</p>';
           return;
         }
-        grid.innerHTML = data.media.map(item => `
+        grid.innerHTML = media.map(item => `
           <div class="gallery-item" onclick="openLightbox('${item.filepath}', '${item.filetype}', '${item.title}', '${item.description || ''}')">
             ${item.filetype === 'image'
               ? `<img src="${item.filepath}" alt="${item.title}" loading="lazy">`
@@ -109,15 +202,11 @@
         `).join('');
       } catch (err) {
         console.error('Failed to load featured:', err);
+        const grid = document.getElementById('featured-gallery');
+        if (grid) grid.innerHTML = '<p>Featured content is unavailable right now.</p>';
       }
     }
     loadFeatured();
-  </script>
-
-  <script>
-    function toggleMobileMenu() {
-      document.getElementById('navLinks').classList.toggle('active');
-    }
   </script>
 </body>
 </html>

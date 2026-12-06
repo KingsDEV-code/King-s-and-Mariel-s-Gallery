@@ -1,12 +1,17 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Admin Dashboard - SecretGallary">
-  <title>Admin Dashboard - SecretGallary</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07070b">
+<meta name="description" content="SecretGallary - Premium Gallery Platform">
+<title>Admin Dashboard - SecretGallary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+
 </head>
 <body>
   <div id="loading-screen">
@@ -16,18 +21,26 @@
   <div class="particles" id="particles"></div>
 
   <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="logo">SecretGallary</a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="personal-info.html">Info</a></li>
-        <li><a href="gallery.html">Gallery</a></li>
-        <li><a href="#" onclick="logout()">Logout</a></li>
-      </ul>
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">&#9776;</button>
-    </div>
-  </nav>
+  <div class="nav-container">
+    <a href="/" class="logo">SecretGallary</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about.html">About</a></li>
+      <li><a href="/personal-info.html">Info</a></li>
+      
+        <li><a href="/signup.html">Sign Up</a></li>
+        <li><a href="/login.html">Login</a></li>
+        <li><a href="/admin-login.html">Admin</a></li>
+      
+    </ul>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false" onclick="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
 
   <main>
     <div class="section" style="padding-top: 8rem;">
@@ -101,14 +114,14 @@
       <div class="card" style="margin-top: 2rem;">
         <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Recent Uploads</h3>
         <div id="recentUploads" style="overflow-x: auto;">
-          <p style="color: var(--text-secondary);">Open with server to load data</p>
+          <p style="color: var(--text-secondary);">Loading...</p>
         </div>
       </div>
 
       <div class="card" style="margin-top: 2rem;">
         <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">User Management</h3>
         <div id="usersList" style="overflow-x: auto;">
-          <p style="color: var(--text-secondary);">Open with server to load data</p>
+          <p style="color: var(--text-secondary);">Loading...</p>
         </div>
       </div>
 
@@ -129,210 +142,164 @@
     </div>
   </main>
 
-  <footer class="footer" style="background: rgba(10,10,15,0.95); border-top: 1px solid var(--border); padding: 3rem 5% 2rem; margin-top: 5rem;">
-    <div style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
-      <div>
-        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">SecretGallary</h3>
-        <p style="color: var(--text-secondary); line-height: 1.8;">A premium gallery platform for discovering and sharing extraordinary visual content.</p>
-      </div>
-      <div>
-        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Quick Links</h4>
-        <ul style="list-style: none; color: var(--text-secondary); line-height: 2.5;">
-          <li><a href="index.html" style="color: inherit; text-decoration: none;">Home</a></li>
-          <li><a href="about.html" style="color: inherit; text-decoration: none;">About</a></li>
-          <li><a href="gallery.html" style="color: inherit; text-decoration: none;">Gallery</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Connect</h4>
-        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">IG</a>
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">TW</a>
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">FB</a>
-        </div>
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">SecretGallary</div>
+      <p>A premium gallery platform for discovering and sharing extraordinary visual content.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/gallery.html">Gallery</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="Twitter">TW</a>
+        <a href="#" aria-label="Facebook">FB</a>
       </div>
     </div>
-    <div style="max-width: 1400px; margin: 2rem auto 0; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted);">
-      <p>&copy; 2024 SecretGallary. All rights reserved.</p>
-    </div>
-  </footer>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2024 SecretGallary. All rights reserved.</span>
+    <span>Curated with care.</span>
+  </div>
+</footer>
 
-  <script src="/js/auth.js"></script>
+
   <script src="/js/main.js"></script>
   <script>
-    if (!getToken() || !getUser() || getUser().role !== 'admin') {
-      window.location.href = 'admin-login.html';
-    }
-
-    function logout() {
-      clearAuth();
-      window.location.href = 'index.html';
-    }
-
     async function loadStats() {
-      try {
-        const res = await apiFetch('/admin/stats');
-        if (!res) return;
-        const data = await res.json();
-        if (data.stats) {
-          document.getElementById('stat-users').textContent = data.stats.totalUsers;
-          document.getElementById('stat-images').textContent = data.stats.totalImages;
-          document.getElementById('stat-videos').textContent = data.stats.totalVideos;
-          const mb = (data.stats.storageUsage / (1024 * 1024)).toFixed(2);
-          document.getElementById('stat-storage').textContent = mb + ' MB';
-        }
-      } catch (err) {
-        console.error('Failed to load stats');
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      if (data.stats) {
+        document.getElementById('stat-users').textContent = data.stats.totalUsers;
+        document.getElementById('stat-images').textContent = data.stats.totalImages;
+        document.getElementById('stat-videos').textContent = data.stats.totalVideos;
+        const mb = (data.stats.storageUsage / (1024 * 1024)).toFixed(2);
+        document.getElementById('stat-storage').textContent = mb + ' MB';
       }
     }
 
     async function loadCategories() {
-      try {
-        const res = await apiFetch('/categories');
-        if (!res) return;
-        const data = await res.json();
-        const select = document.getElementById('category_id');
-        select.innerHTML = '<option value="">Select category</option>' +
-          data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const res = await fetch('/api/categories');
+      const data = await res.json();
+      const select = document.getElementById('category_id');
+      select.innerHTML = '<option value="">Select category</option>' +
+        data.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 
-        const list = document.getElementById('categoriesList');
-        list.innerHTML = data.categories.map(c => `
-          <span style="background: var(--bg-glass); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-            ${c.name}
-            <button onclick="deleteCategory(${c.id})" style="background: none; border: none; color: var(--secondary); cursor: pointer; font-size: 1rem;">&times;</button>
-          </span>
-        `).join('');
-      } catch (err) {
-        console.error('Failed to load categories');
-      }
+      const list = document.getElementById('categoriesList');
+      list.innerHTML = data.categories.map(c => `
+        <span style="background: var(--bg-glass); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+          ${c.name}
+          <button onclick="deleteCategory(${c.id})" style="background: none; border: none; color: var(--secondary); cursor: pointer; font-size: 1rem;">&times;</button>
+        </span>
+      `).join('');
     }
 
     async function loadRecentUploads() {
-      try {
-        const res = await apiFetch('/admin/stats');
-        if (!res) return;
-        const data = await res.json();
-        const container = document.getElementById('recentUploads');
-        if (data.recentUploads && data.recentUploads.length > 0) {
-          container.innerHTML = `
-            <table style="width: 100%; border-collapse: collapse;">
-              <thead>
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      const container = document.getElementById('recentUploads');
+      if (data.recentUploads && data.recentUploads.length > 0) {
+        container.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Title</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Type</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Category</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Date</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.recentUploads.map(m => `
                 <tr style="border-bottom: 1px solid var(--border);">
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Title</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Type</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Category</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Date</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Action</th>
+                  <td style="padding: 1rem;">${m.title}</td>
+                  <td style="padding: 1rem; text-transform: capitalize;">${m.filetype}</td>
+                  <td style="padding: 1rem;">${m.category_name || '-'}</td>
+                  <td style="padding: 1rem; color: var(--text-secondary);">${new Date(m.created_at).toLocaleDateString()}</td>
+                  <td style="padding: 1rem;">
+                    <button onclick="deleteMedia(${m.id})" style="background: var(--secondary); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Delete</button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                ${data.recentUploads.map(m => `
-                  <tr style="border-bottom: 1px solid var(--border);">
-                    <td style="padding: 1rem;">${m.title}</td>
-                    <td style="padding: 1rem; text-transform: capitalize;">${m.filetype}</td>
-                    <td style="padding: 1rem;">${m.category_name || '-'}</td>
-                    <td style="padding: 1rem; color: var(--text-secondary);">${new Date(m.created_at).toLocaleDateString()}</td>
-                    <td style="padding: 1rem;">
-                      <button onclick="deleteMedia(${m.id})" style="background: var(--secondary); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Delete</button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          `;
-        } else {
-          container.innerHTML = '<p style="color: var(--text-secondary);">No uploads yet.</p>';
-        }
-      } catch (err) {
-        console.error('Failed to load uploads');
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        container.innerHTML = '<p style="color: var(--text-secondary);">No uploads yet.</p>';
       }
     }
 
     async function loadUsers() {
-      try {
-        const res = await apiFetch('/admin/users');
-        if (!res) return;
-        const data = await res.json();
-        const container = document.getElementById('usersList');
-        if (data.users && data.users.length > 0) {
-          container.innerHTML = `
-            <table style="width: 100%; border-collapse: collapse;">
-              <thead>
+      const res = await fetch('/api/admin/users');
+      const data = await res.json();
+      const container = document.getElementById('usersList');
+      if (data.users && data.users.length > 0) {
+        container.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Username</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Email</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Role</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Joined</th>
+                <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.users.map(u => `
                 <tr style="border-bottom: 1px solid var(--border);">
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Username</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Email</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Role</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Joined</th>
-                  <th style="text-align: left; padding: 1rem; color: var(--text-secondary);">Action</th>
+                  <td style="padding: 1rem;">${u.username}</td>
+                  <td style="padding: 1rem; color: var(--text-secondary);">${u.email}</td>
+                  <td style="padding: 1rem; text-transform: capitalize;">${u.role}</td>
+                  <td style="padding: 1rem; color: var(--text-secondary);">${new Date(u.created_at).toLocaleDateString()}</td>
+                  <td style="padding: 1rem;">
+                    <button onclick="deleteUser(${u.id})" style="background: var(--secondary); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Delete</button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                ${data.users.map(u => `
-                  <tr style="border-bottom: 1px solid var(--border);">
-                    <td style="padding: 1rem;">${u.username}</td>
-                    <td style="padding: 1rem; color: var(--text-secondary);">${u.email}</td>
-                    <td style="padding: 1rem; text-transform: capitalize;">${u.role}</td>
-                    <td style="padding: 1rem; color: var(--text-secondary);">${new Date(u.created_at).toLocaleDateString()}</td>
-                    <td style="padding: 1rem;">
-                      <button onclick="deleteUser(${u.id})" style="background: var(--secondary); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Delete</button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          `;
-        } else {
-          container.innerHTML = '<p style="color: var(--text-secondary);">No users found.</p>';
-        }
-      } catch (err) {
-        console.error('Failed to load users');
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        container.innerHTML = '<p style="color: var(--text-secondary);">No users found.</p>';
       }
     }
 
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
-      const title = formData.get('title');
-      const description = formData.get('description');
-      const category_id = formData.get('category_id');
-      const imageFiles = formData.getAll('image');
-      const videoFiles = formData.getAll('video');
-
-      try {
-        const images = await uploadFilesAsBase64(imageFiles, 'image');
-        const videos = await uploadFilesAsBase64(videoFiles, 'video');
-
-        const res = await apiFetch('/media/upload', {
-          method: 'POST',
-          body: JSON.stringify({ title, description, category_id, images, videos })
-        });
-
-        if (!res) return;
-        const result = await res.json();
-        if (res.ok) {
-          alert('Upload successful!');
-          e.target.reset();
-          loadStats();
-          loadRecentUploads();
-        } else {
-          alert(result.error || 'Upload failed');
-        }
-      } catch (err) {
-        alert('Upload failed');
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const result = await res.json();
+      if (res.ok) {
+        alert('Upload successful!');
+        e.target.reset();
+        loadStats();
+        loadRecentUploads();
+      } else {
+        alert(result.error || 'Upload failed');
       }
     });
 
     document.getElementById('categoryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData);
-
-      const res = await apiFetch('/categories', {
+      const res = await fetch('/api/admin/categories', {
         method: 'POST',
-        body: JSON.stringify(data)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(formData))
       });
-
-      if (!res) return;
       const result = await res.json();
       if (res.ok) {
         e.target.reset();
@@ -344,8 +311,8 @@
 
     async function deleteMedia(id) {
       if (!confirm('Delete this media?')) return;
-      const res = await apiFetch(`/media/${id}`, { method: 'DELETE' });
-      if (res && res.ok) {
+      const res = await fetch(`/api/admin/media/${id}`, { method: 'DELETE' });
+      if (res.ok) {
         loadStats();
         loadRecentUploads();
       }
@@ -353,8 +320,8 @@
 
     async function deleteUser(id) {
       if (!confirm('Delete this user?')) return;
-      const res = await apiFetch(`/admin/users/${id}`, { method: 'DELETE' });
-      if (res && res.ok) {
+      const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+      if (res.ok) {
         loadUsers();
         loadStats();
       }
@@ -362,8 +329,8 @@
 
     async function deleteCategory(id) {
       if (!confirm('Delete this category?')) return;
-      const res = await apiFetch(`/categories/${id}`, { method: 'DELETE' });
-      if (res && res.ok) {
+      const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
+      if (res.ok) {
         loadCategories();
       }
     }
@@ -373,12 +340,12 @@
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
 
-      const res = await apiFetch('/admin/settings', {
+      const res = await fetch('/api/admin/settings', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
 
-      if (!res) return;
       const result = await res.json();
       if (res.ok) {
         alert('Settings saved!');

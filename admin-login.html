@@ -1,12 +1,17 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Admin access portal">
-  <title>Admin Login - SecretGallary</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07070b">
+<meta name="description" content="Admin access portal">
+<title>Admin Login - SecretGallary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%BB%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+
 </head>
 <body>
   <div id="loading-screen">
@@ -16,19 +21,26 @@
   <div class="particles" id="particles"></div>
 
   <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="logo">SecretGallary</a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="personal-info.html">Info</a></li>
-        <li><a href="signup.html">Sign Up</a></li>
-        <li><a href="login.html">Login</a></li>
-        <li><a href="admin-login.html">Admin</a></li>
-      </ul>
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">&#9776;</button>
-    </div>
-  </nav>
+  <div class="nav-container">
+    <a href="/" class="logo">SecretGallary</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about.html">About</a></li>
+      <li><a href="/personal-info.html">Info</a></li>
+      
+        <li><a href="/signup.html">Sign Up</a></li>
+        <li><a href="/login.html">Login</a></li>
+        <li><a href="/admin-login.html">Admin</a></li>
+      
+    </ul>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false" onclick="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
 
   <main>
     <div class="section" style="padding-top: 8rem; min-height: 100vh; display: flex; align-items: center;">
@@ -51,35 +63,36 @@
     </div>
   </main>
 
-  <footer class="footer" style="background: rgba(10,10,15,0.95); border-top: 1px solid var(--border); padding: 3rem 5% 2rem; margin-top: 5rem;">
-    <div style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
-      <div>
-        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">SecretGallary</h3>
-        <p style="color: var(--text-secondary); line-height: 1.8;">A premium gallery platform for discovering and sharing extraordinary visual content.</p>
-      </div>
-      <div>
-        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Quick Links</h4>
-        <ul style="list-style: none; color: var(--text-secondary); line-height: 2.5;">
-          <li><a href="index.html" style="color: inherit; text-decoration: none;">Home</a></li>
-          <li><a href="about.html" style="color: inherit; text-decoration: none;">About</a></li>
-          <li><a href="gallery.html" style="color: inherit; text-decoration: none;">Gallery</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">Connect</h4>
-        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">IG</a>
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">TW</a>
-          <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s ease;">FB</a>
-        </div>
+  <footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">SecretGallary</div>
+      <p>A premium gallery platform for discovering and sharing extraordinary visual content.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/gallery.html">Gallery</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="Twitter">TW</a>
+        <a href="#" aria-label="Facebook">FB</a>
       </div>
     </div>
-    <div style="max-width: 1400px; margin: 2rem auto 0; padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted);">
-      <p>&copy; 2024 SecretGallary. All rights reserved.</p>
-    </div>
-  </footer>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2024 SecretGallary. All rights reserved.</span>
+    <span>Curated with care.</span>
+  </div>
+</footer>
 
-  <script src="/js/auth.js"></script>
+
   <script src="/js/main.js"></script>
   <script>
     document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
@@ -87,15 +100,14 @@
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
 
-      const res = await apiFetch('/auth/admin-login', {
+      const res = await fetch('/api/admin-login', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
 
-      if (!res) return;
       const result = await res.json();
       if (res.ok) {
-        setAuth(result.token, result.user);
         window.location.href = result.redirect;
       } else {
         alert(result.error || 'Admin login failed');
