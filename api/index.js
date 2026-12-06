@@ -1,6 +1,6 @@
 const { Readable } = require('stream');
 const { requireAuthJWT, requireAdminJWT } = require('./lib/auth');
-const { pool, ensureInitialized, hashPassword, comparePassword, signToken } = require('./lib/db');
+const { pool, ensureInitialized, ensureAdminUser, adminCredentials, hashPassword, comparePassword, signToken } = require('./lib/db');
 const { uploadToCloudinary, deleteFromCloudinary } = require('./lib/cloudinary');
 
 ensureInitialized().catch(console.error);
@@ -240,21 +240,18 @@ async function handleLogin(req, res) {
 async function handleAdminLogin(req, res) {
   try {
     const { username, password } = req.body;
-    const adminUsername = process.env.ADMIN_USERNAME || 'kingsdev';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'march162024';
+    const { username: adminUsername, password: adminPassword } = adminCredentials();
     if (username !== adminUsername || password !== adminPassword) {
       return res.status(401).json({ error: 'Invalid admin credentials' });
     }
     const hashed = hashPassword(adminPassword);
-    let result = await pool.query('SELECT * FROM users WHERE username = $1', [adminUsername]);
-    let user = result.rows[0];
+    await ensureAdminUser();
+    const result = await pool.query('SELECT * FROM users WHERE username = $1', [adminUsername]);
+    const user = result.rows[0];
     if (!user) {
-      result = await pool.query(
-        'INSERT INTO users (username, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, username, email, role',
-        [adminUsername, `${adminUsername}@secretgallary.com`, hashed, 'admin']
-      );
-      user = result.rows[0];
-    } else if (user.role !== 'admin') {
+      return res.status(500).json({ error: 'Admin account unavailable' });
+    }
+    if (user.role !== 'admin') {
       // Only the configured owner holds the admin role.
       await pool.query('UPDATE users SET role = $1, password = $2 WHERE id = $3', ['admin', hashed, user.id]);
       user.role = 'admin';
