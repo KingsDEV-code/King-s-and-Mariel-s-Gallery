@@ -45,5 +45,11 @@
   <%- include('partials/footer') %>
 
   <script src="/js/main.js"></script>
+  <script>
+    requireAuth();
+    const currentUser = JSON.parse(localStorage.getItem('sg_user') || '{}');
+    const subtitle = document.querySelector('.section-subtitle');
+    if (subtitle && currentUser.username) subtitle.textContent = 'Welcome back, ' + currentUser.username;
+  </script>
 </body>
 </html>

@@ -1145,6 +1145,47 @@ body.menu-open .nav-toggle span:nth-child(3) { top: 21px; transform: translateX(
   filter: saturate(1.06);
 }
 
+.gallery-download {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 8, 12, 0.55);
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out), background 0.3s ease, border-color 0.3s ease;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.gallery-item:hover .gallery-download,
+.gallery-item:focus-within .gallery-download {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gallery-download:hover {
+  background: rgba(139, 92, 246, 0.85);
+  border-color: rgba(182, 164, 255, 0.6);
+}
+
+@media (hover: none) {
+  .gallery-download {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .gallery-overlay {
   position: absolute;
   inset: auto 0 0 0;

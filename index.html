@@ -179,11 +179,27 @@
   <script src="/js/main.js"></script>
   <script>
     async function loadFeatured() {
+      const grid = document.getElementById('featured-gallery');
+      const staticMode = /\.html$/.test(window.location.pathname);
+      const loginUrl = staticMode ? '/login.html' : '/login';
+      const signupUrl = staticMode ? '/signup.html' : '/signup';
+      const token = localStorage.getItem('sg_token');
+
+      if (!token) {
+        grid.innerHTML = '<div class="card" style="display:flex;align-items:center;justify-content:center;min-height:280px;text-align:center;padding:2rem;"><p style="color: var(--text-secondary);">Members only — <a href="' + loginUrl + '" style="color: var(--primary);">log in</a> or <a href="' + signupUrl + '" style="color: var(--primary);">create an account</a> to view the collection.</p></div>';
+        return;
+      }
+
       try {
-        const res = await fetch('/api/media?limit=6&sort=newest');
+        const res = await fetch('/api/media?limit=6&sort=newest', { headers: apiHeaders() });
+        if (res.status === 401) {
+          localStorage.removeItem('sg_token');
+          localStorage.removeItem('sg_user');
+          window.location.href = loginUrl;
+          return;
+        }
         const data = await res.json();
         const media = data && Array.isArray(data.media) ? data.media : [];
-        const grid = document.getElementById('featured-gallery');
         if (media.length === 0) {
           grid.innerHTML = '<p>No media available yet. The admin will upload content soon.</p>';
           return;
@@ -194,6 +210,7 @@
               ? `<img src="${item.filepath}" alt="${item.title}" loading="lazy">`
               : `<video src="${item.filepath}" muted></video>`
             }
+            <button class="gallery-download" type="button" title="Download" aria-label="Download ${item.title}" onclick="event.stopPropagation(); downloadMedia(${item.id})">↓</button>
             <div class="gallery-overlay">
               <h3>${item.title}</h3>
               <p>${item.category_name || 'Uncategorized'}</p>
@@ -202,8 +219,7 @@
         `).join('');
       } catch (err) {
         console.error('Failed to load featured:', err);
-        const grid = document.getElementById('featured-gallery');
-        if (grid) grid.innerHTML = '<p>Featured content is unavailable right now.</p>';
+        grid.innerHTML = '<p>Featured content is unavailable right now.</p>';
       }
     }
     loadFeatured();

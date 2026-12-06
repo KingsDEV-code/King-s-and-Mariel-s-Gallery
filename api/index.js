@@ -1,3 +1,4 @@
+const { Readable } = require('stream');
 const { requireAuthJWT, requireAdminJWT } = require('./lib/auth');
 const { pool, ensureInitialized, hashPassword, comparePassword, signToken } = require('./lib/db');
 const { uploadToCloudinary, deleteFromCloudinary } = require('./lib/cloudinary');
@@ -25,6 +26,65 @@ module.exports = async (req, res) => {
   const path = url.split('?')[0];
   const segments = path.replace(/^\/api\/?/, '').split('/').filter(Boolean);
 
+  // Shorter aliases used by the EJS views and the static .html pages.
+  if (method === 'POST' && segments[0] === 'signup') {
+    req.body = await parseBody(req);
+    return handleSignup(req, res);
+  }
+  if (method === 'POST' && segments[0] === 'login') {
+    req.body = await parseBody(req);
+    return handleLogin(req, res);
+  }
+  if (method === 'POST' && segments[0] === 'admin-login') {
+    req.body = await parseBody(req);
+    return handleAdminLogin(req, res);
+  }
+  if (segments[0] === 'admin' && segments[1] === 'upload' && method === 'POST') {
+    req.body = await parseBody(req);
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
+    return handleUpload(req, res);
+  }
+  if (segments[0] === 'admin' && segments[1] === 'media' && method === 'DELETE' && segments[2]) {
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
+    return handleDeleteMedia(req, res, segments[2]);
+  }
+  if (segments[0] === 'admin' && segments[1] === 'media' && method === 'PUT' && segments[2]) {
+    req.body = await parseBody(req);
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
+    return handleUpdateMedia(req, res, segments[2]);
+  }
+  if (segments[0] === 'admin' && segments[1] === 'categories' && method === 'POST') {
+    req.body = await parseBody(req);
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
+    return handleCreateCategory(req, res);
+  }
+  if (segments[0] === 'admin' && segments[1] === 'categories' && method === 'DELETE' && segments[2]) {
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
+    return handleDeleteCategory(req, res, segments[2]);
+  }
+  if (segments[0] === 'admin' && segments[1] === 'users' && method === 'DELETE' && segments[2]) {
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    const adminErr = requireAdminJWT(req, res);
+    if (adminErr) return adminErr;
+    return handleDeleteUser(req, res, segments[2]);
+  }
+
   if (segments[0] === 'auth' && method === 'POST' && segments[1] === 'signup') {
     req.body = await parseBody(req);
     return handleSignup(req, res);
@@ -44,10 +104,14 @@ module.exports = async (req, res) => {
     return handleMe(req, res);
   }
   if (segments[0] === 'media' && method === 'GET' && !segments[1]) {
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
     return handleGetMedia(req, res);
   }
   if (segments[0] === 'media' && method === 'GET' && segments[1] && segments[1] !== 'upload') {
-    return handleGetMediaById(req, res);
+    const authErr = requireAuthJWT(req, res);
+    if (authErr) return authErr;
+    return handleGetMediaById(req, res, segments[1]);
   }
   if (segments[0] === 'media' && method === 'POST' && segments[1] === 'upload') {
     req.body = await parseBody(req);
@@ -62,7 +126,7 @@ module.exports = async (req, res) => {
     if (authErr) return authErr;
     const adminErr = requireAdminJWT(req, res);
     if (adminErr) return adminErr;
-    return handleDeleteMedia(req, res);
+    return handleDeleteMedia(req, res, segments[1]);
   }
   if (segments[0] === 'media' && method === 'PUT' && segments[1]) {
     req.body = await parseBody(req);
@@ -70,7 +134,7 @@ module.exports = async (req, res) => {
     if (authErr) return authErr;
     const adminErr = requireAdminJWT(req, res);
     if (adminErr) return adminErr;
-    return handleUpdateMedia(req, res);
+    return handleUpdateMedia(req, res, segments[1]);
   }
   if (segments[0] === 'categories' && method === 'GET') {
     return handleGetCategories(req, res);
@@ -88,7 +152,7 @@ module.exports = async (req, res) => {
     if (authErr) return authErr;
     const adminErr = requireAdminJWT(req, res);
     if (adminErr) return adminErr;
-    return handleDeleteCategory(req, res);
+    return handleDeleteCategory(req, res, segments[1]);
   }
   if (segments[0] === 'admin' && segments[1] === 'users' && method === 'GET') {
     const authErr = requireAuthJWT(req, res);
@@ -102,7 +166,7 @@ module.exports = async (req, res) => {
     if (authErr) return authErr;
     const adminErr = requireAdminJWT(req, res);
     if (adminErr) return adminErr;
-    return handleDeleteUser(req, res);
+    return handleDeleteUser(req, res, segments[2]);
   }
   if (segments[0] === 'admin' && segments[1] === 'stats' && method === 'GET') {
     const authErr = requireAuthJWT(req, res);
@@ -122,7 +186,7 @@ module.exports = async (req, res) => {
   if (segments[0] === 'download' && segments[1] && method === 'GET') {
     const authErr = requireAuthJWT(req, res);
     if (authErr) return authErr;
-    return handleDownload(req, res);
+    return handleDownload(req, res, segments[1]);
   }
 
   return res.status(404).json({ error: 'Not found' });
@@ -133,6 +197,10 @@ async function handleSignup(req, res) {
     const { username, email, password } = req.body;
     if (!username || !email || !password) {
       return res.status(400).json({ error: 'All fields are required' });
+    }
+    const adminUsername = process.env.ADMIN_USERNAME || 'kingsdev';
+    if (String(username).toLowerCase() === adminUsername.toLowerCase()) {
+      return res.status(400).json({ error: 'Username not available' });
     }
     const hashed = hashPassword(password);
     const result = await pool.query(
@@ -172,20 +240,24 @@ async function handleLogin(req, res) {
 async function handleAdminLogin(req, res) {
   try {
     const { username, password } = req.body;
-    const adminUsername = process.env.ADMIN_USERNAME || 'Loveyy';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'March162024';
+    const adminUsername = process.env.ADMIN_USERNAME || 'kingsdev';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'march162024';
     if (username !== adminUsername || password !== adminPassword) {
       return res.status(401).json({ error: 'Invalid admin credentials' });
     }
+    const hashed = hashPassword(adminPassword);
     let result = await pool.query('SELECT * FROM users WHERE username = $1', [adminUsername]);
     let user = result.rows[0];
     if (!user) {
-      const hashed = hashPassword(adminPassword);
       result = await pool.query(
         'INSERT INTO users (username, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, username, email, role',
-        [adminUsername, 'admin@secretgallary.com', hashed, 'admin']
+        [adminUsername, `${adminUsername}@secretgallary.com`, hashed, 'admin']
       );
       user = result.rows[0];
+    } else if (user.role !== 'admin') {
+      // Only the configured owner holds the admin role.
+      await pool.query('UPDATE users SET role = $1, password = $2 WHERE id = $3', ['admin', hashed, user.id]);
+      user.role = 'admin';
     }
     const token = signToken({ id: user.id, username: user.username, email: user.email, role: user.role });
     return res.json({ success: true, token, user: { id: user.id, username: user.username, email: user.email, role: user.role }, redirect: '/admin-dashboard.html' });
@@ -248,9 +320,8 @@ async function handleGetMedia(req, res) {
   }
 }
 
-async function handleGetMediaById(req, res) {
+async function handleGetMediaById(req, res, id) {
   try {
-    const id = req.url.split('/')[3];
     const result = await pool.query(`
       SELECT m.*, c.name as category_name, u.username as uploaded_by_name
       FROM media m
@@ -289,9 +360,8 @@ async function handleCreateCategory(req, res) {
   }
 }
 
-async function handleDeleteCategory(req, res) {
+async function handleDeleteCategory(req, res, id) {
   try {
-    const id = req.url.split('/')[3];
     await pool.query('DELETE FROM categories WHERE id = $1', [id]);
     return res.json({ success: true });
   } catch (err) {
@@ -331,9 +401,8 @@ async function handleUpload(req, res) {
   }
 }
 
-async function handleDeleteMedia(req, res) {
+async function handleDeleteMedia(req, res, id) {
   try {
-    const id = req.url.split('/')[3];
     const result = await pool.query('SELECT * FROM media WHERE id = $1', [id]);
     const media = result.rows[0];
     if (!media) {
@@ -353,9 +422,8 @@ async function handleDeleteMedia(req, res) {
   }
 }
 
-async function handleUpdateMedia(req, res) {
+async function handleUpdateMedia(req, res, id) {
   try {
-    const id = req.url.split('/')[3];
     const { title, description, category_id } = req.body;
     await pool.query('UPDATE media SET title = $1, description = $2, category_id = $3 WHERE id = $4',
       [title, description, category_id, id]);
@@ -374,9 +442,8 @@ async function handleGetUsers(req, res) {
   }
 }
 
-async function handleDeleteUser(req, res) {
+async function handleDeleteUser(req, res, id) {
   try {
-    const id = req.url.split('/')[3];
     if (parseInt(id) === req.user.id) {
       return res.status(400).json({ error: 'Cannot delete your own account' });
     }
@@ -429,15 +496,30 @@ async function handleSaveSettings(req, res) {
   }
 }
 
-async function handleDownload(req, res) {
+async function handleDownload(req, res, id) {
   try {
-    const id = req.url.split('/')[3];
     const result = await pool.query('SELECT * FROM media WHERE id = $1', [id]);
     const media = result.rows[0];
     if (!media) {
       return res.status(404).json({ error: 'Media not found' });
     }
-    return res.redirect(media.filepath);
+
+    // Proxy the file so the browser downloads it without a cross-origin redirect.
+    const upstream = await fetch(media.filepath);
+    if (!upstream.ok || !upstream.body) {
+      return res.status(502).json({ error: 'Download failed' });
+    }
+
+    const extMatch = media.filepath.match(/\.([a-z0-9]{2,5})(?:$|\?)/i);
+    const ext = extMatch ? extMatch[1].toLowerCase() : (media.filetype === 'video' ? 'mp4' : 'jpg');
+    const safeName = (media.title || 'secretgallary')
+      .replace(/[^a-z0-9._-]+/gi, '-')
+      .replace(/^-+|-+$/g, '') || 'secretgallary';
+
+    res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}.${ext}"`);
+    Readable.fromWeb(upstream.body).pipe(res);
+    return;
   } catch (err) {
     return res.status(500).json({ error: 'Download failed' });
   }

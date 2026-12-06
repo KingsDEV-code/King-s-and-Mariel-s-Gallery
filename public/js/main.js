@@ -10,6 +10,50 @@
   var finePointer = window.matchMedia('(pointer: fine)').matches;
 
   /* ------------------------------------------------------------------
+     Shared auth / upload helpers
+     ------------------------------------------------------------------ */
+  window.apiHeaders = function (extra) {
+    var token = localStorage.getItem('sg_token');
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, extra || {});
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return headers;
+  };
+
+  window.fileToBase64 = function (file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Redirects anonymous visitors to login and non-admins to the admin portal.
+  // Returns false when a redirect was started.
+  window.requireAuth = function (adminOnly) {
+    var token = localStorage.getItem('sg_token');
+    var role = null;
+    if (token) {
+      try {
+        role = JSON.parse(atob(token.split('.')[1])).role;
+      } catch (err) {
+        role = null;
+      }
+    }
+    var staticMode = /\.html$/.test(window.location.pathname);
+    var route = function (name) { return staticMode ? name + '.html' : name; };
+    if (!token) {
+      window.location.href = route('/login');
+      return false;
+    }
+    if (adminOnly && role !== 'admin') {
+      window.location.href = route('/admin-login');
+      return false;
+    }
+    return true;
+  };
+
+  /* ------------------------------------------------------------------
      Loading screen
      ------------------------------------------------------------------ */
   function hideLoader() {

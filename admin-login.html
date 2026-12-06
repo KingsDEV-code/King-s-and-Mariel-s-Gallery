@@ -108,6 +108,8 @@
 
       const result = await res.json();
       if (res.ok) {
+        localStorage.setItem('sg_token', result.token);
+        localStorage.setItem('sg_user', JSON.stringify(result.user));
         window.location.href = result.redirect;
       } else {
         alert(result.error || 'Admin login failed');

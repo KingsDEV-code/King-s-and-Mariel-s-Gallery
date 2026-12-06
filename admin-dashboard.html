@@ -112,7 +112,7 @@
       </div>
 
       <div class="card" style="margin-top: 2rem;">
-        <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Recent Uploads</h3>
+        <h3 style="margin-bottom: 1.5rem; font-family: 'Playfair Display', serif;">Media Library</h3>
         <div id="recentUploads" style="overflow-x: auto;">
           <p style="color: var(--text-secondary);">Loading...</p>
         </div>
@@ -174,8 +174,19 @@
 
   <script src="/js/main.js"></script>
   <script>
+    const adminLoginUrl = /\.html$/.test(window.location.pathname) ? '/admin-login.html' : '/admin-login';
+    const authed = requireAuth(true);
+
+    async function adminFetch(path, options = {}) {
+      const res = await fetch(path, Object.assign({}, options, { headers: apiHeaders(options.headers) }));
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = adminLoginUrl;
+      }
+      return res;
+    }
+
     async function loadStats() {
-      const res = await fetch('/api/admin/stats');
+      const res = await adminFetch('/api/admin/stats');
       const data = await res.json();
       if (data.stats) {
         document.getElementById('stat-users').textContent = data.stats.totalUsers;
@@ -202,11 +213,12 @@
       `).join('');
     }
 
-    async function loadRecentUploads() {
-      const res = await fetch('/api/admin/stats');
+    async function loadMedia() {
+      const res = await adminFetch('/api/media?limit=200');
       const data = await res.json();
       const container = document.getElementById('recentUploads');
-      if (data.recentUploads && data.recentUploads.length > 0) {
+      const items = data.media || [];
+      if (items.length > 0) {
         container.innerHTML = `
           <table style="width: 100%; border-collapse: collapse;">
             <thead>
@@ -219,7 +231,7 @@
               </tr>
             </thead>
             <tbody>
-              ${data.recentUploads.map(m => `
+              ${items.map(m => `
                 <tr style="border-bottom: 1px solid var(--border);">
                   <td style="padding: 1rem;">${m.title}</td>
                   <td style="padding: 1rem; text-transform: capitalize;">${m.filetype}</td>
@@ -239,7 +251,7 @@
     }
 
     async function loadUsers() {
-      const res = await fetch('/api/admin/users');
+      const res = await adminFetch('/api/admin/users');
       const data = await res.json();
       const container = document.getElementById('usersList');
       if (data.users && data.users.length > 0) {
@@ -276,17 +288,36 @@
 
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const formData = new FormData(e.target);
-      const res = await fetch('/api/admin/upload', {
+      const form = e.target;
+      const images = Array.from(document.getElementById('images').files);
+      const videos = Array.from(document.getElementById('videos').files);
+      if (images.length === 0 && videos.length === 0) {
+        alert('Choose at least one image or video.');
+        return;
+      }
+
+      const toPayload = (files) => Promise.all(files.map(async (file) => ({
+        filename: file.name,
+        base64: await fileToBase64(file)
+      })));
+
+      const res = await adminFetch('/api/admin/upload', {
         method: 'POST',
-        body: formData
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: document.getElementById('title').value,
+          description: document.getElementById('description').value,
+          category_id: document.getElementById('category_id').value || null,
+          images: await toPayload(images),
+          videos: await toPayload(videos)
+        })
       });
       const result = await res.json();
       if (res.ok) {
         alert('Upload successful!');
-        e.target.reset();
+        form.reset();
         loadStats();
-        loadRecentUploads();
+        loadMedia();
       } else {
         alert(result.error || 'Upload failed');
       }
@@ -295,7 +326,7 @@
     document.getElementById('categoryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
-      const res = await fetch('/api/admin/categories', {
+      const res = await adminFetch('/api/admin/categories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.fromEntries(formData))
@@ -311,16 +342,16 @@
 
     async function deleteMedia(id) {
       if (!confirm('Delete this media?')) return;
-      const res = await fetch(`/api/admin/media/${id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/admin/media/${id}`, { method: 'DELETE' });
       if (res.ok) {
         loadStats();
-        loadRecentUploads();
+        loadMedia();
       }
     }
 
     async function deleteUser(id) {
       if (!confirm('Delete this user?')) return;
-      const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
       if (res.ok) {
         loadUsers();
         loadStats();
@@ -329,7 +360,7 @@
 
     async function deleteCategory(id) {
       if (!confirm('Delete this category?')) return;
-      const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
       if (res.ok) {
         loadCategories();
       }
@@ -340,7 +371,7 @@
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
 
-      const res = await fetch('/api/admin/settings', {
+      const res = await adminFetch('/api/admin/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -354,10 +385,12 @@
       }
     });
 
-    loadStats();
-    loadCategories();
-    loadRecentUploads();
-    loadUsers();
+    if (authed) {
+      loadStats();
+      loadCategories();
+      loadMedia();
+      loadUsers();
+    }
   </script>
 </body>
 </html>

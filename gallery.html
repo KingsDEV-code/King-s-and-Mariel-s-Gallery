@@ -110,6 +110,9 @@
 
   <script src="/js/main.js"></script>
   <script>
+    requireAuth();
+    const loginUrl = /\.html$/.test(window.location.pathname) ? '/login.html' : '/login';
+
     let currentOffset = 0;
     const limit = 12;
 
@@ -128,13 +131,19 @@
       const sort = document.getElementById('sortFilter').value;
 
       const params = new URLSearchParams({ limit, offset: currentOffset, search, category, sort });
-      const res = await fetch(`/api/media?${params}`);
+      const res = await fetch(`/api/media?${params}`, { headers: apiHeaders() });
+      if (res.status === 401) {
+        localStorage.removeItem('sg_token');
+        localStorage.removeItem('sg_user');
+        window.location.href = loginUrl;
+        return;
+      }
       const data = await res.json();
       const grid = document.getElementById('galleryGrid');
 
       if (reset) grid.innerHTML = '';
 
-      if (data.media.length === 0 && reset) {
+      if ((!data.media || data.media.length === 0) && reset) {
         grid.innerHTML = '<p style="color: var(--text-secondary); text-align: center; grid-column: 1/-1;">No media found.</p>';
         document.getElementById('loadMore').style.display = 'none';
         return;
@@ -146,6 +155,7 @@
             ? `<img src="${item.filepath}" alt="${item.title}" loading="lazy">`
             : `<video src="${item.filepath}" muted></video>`
           }
+          <button class="gallery-download" type="button" title="Download" aria-label="Download ${item.title}" onclick="event.stopPropagation(); downloadMedia(${item.id})">↓</button>
           <div class="gallery-overlay">
             <h3>${item.title}</h3>
             <p>${item.category_name || 'Uncategorized'}</p>

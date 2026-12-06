@@ -47,17 +47,23 @@ async function initDatabase() {
 }
 
 async function initAdmin() {
-  const adminUsername = process.env.ADMIN_USERNAME || 'Loveyy';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'March162024';
-  const result = await pool.query('SELECT id FROM users WHERE username = $1', [adminUsername]);
+  const adminUsername = process.env.ADMIN_USERNAME || 'kingsdev';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'march162024';
+  const result = await pool.query('SELECT id, role FROM users WHERE username = $1', [adminUsername]);
   if (result.rows.length === 0) {
     const hashedPassword = hashPassword(adminPassword);
     await pool.query(
       'INSERT INTO users (username, email, password, role) VALUES ($1, $2, $3, $4)',
-      [adminUsername, 'admin@secretgallary.com', hashedPassword, 'admin']
+      [adminUsername, `${adminUsername}@secretgallary.com`, hashedPassword, 'admin']
     );
     console.log('Admin account initialized');
+  } else if (result.rows[0].role !== 'admin') {
+    await pool.query('UPDATE users SET role = $1 WHERE id = $2', ['admin', result.rows[0].id]);
+    console.log('Admin account promoted');
   }
+
+  // Only the configured owner keeps admin access.
+  await pool.query("UPDATE users SET role = 'user' WHERE role = 'admin' AND username <> $1", [adminUsername]);
 }
 
 async function initCategories() {
