@@ -46,18 +46,45 @@ async function initDatabase() {
   `);
 }
 
-async function initAdmin() {
-  const adminUsername = process.env.ADMIN_USERNAME || 'Loveyy';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'March162024';
-  const result = await pool.query('SELECT id FROM users WHERE username = $1', [adminUsername]);
-  if (result.rows.length === 0) {
-    const hashedPassword = hashPassword(adminPassword);
-    await pool.query(
-      'INSERT INTO users (username, email, password, role) VALUES ($1, $2, $3, $4)',
-      [adminUsername, 'admin@secretgallary.com', hashedPassword, 'admin']
-    );
-    console.log('Admin account initialized');
+function adminCredentials() {
+  return {
+    username: process.env.ADMIN_USERNAME || 'kingsdev',
+    password: process.env.ADMIN_PASSWORD || 'march162024'
+  };
+}
+
+// Creates or promotes the configured owner account. Safe to run on every boot:
+// it never throws when the seeded email is already taken by another account.
+async function ensureAdminUser() {
+  const { username, password } = adminCredentials();
+  const existing = await pool.query('SELECT id, role FROM users WHERE username = $1', [username]);
+  if (existing.rows.length > 0) {
+    if (existing.rows[0].role !== 'admin') {
+      await pool.query('UPDATE users SET role = $1 WHERE id = $2', ['admin', existing.rows[0].id]);
+      return { created: false, promoted: true };
+    }
+    return { created: false, promoted: false };
   }
+
+  const email = `${username}@secretgallary.com`;
+  const taken = await pool.query('SELECT 1 FROM users WHERE email = $1', [email]);
+  const adminEmail = taken.rowCount > 0 ? `${username}.admin@secretgallary.com` : email;
+
+  const inserted = await pool.query(
+    `INSERT INTO users (username, email, password, role) VALUES ($1, $2, $3, $4)
+     ON CONFLICT DO NOTHING RETURNING id`,
+    [username, adminEmail, hashPassword(password), 'admin']
+  );
+  return { created: inserted.rowCount > 0, promoted: false };
+}
+
+async function initAdmin() {
+  const { created, promoted } = await ensureAdminUser();
+  if (created) console.log('Admin account initialized');
+  else if (promoted) console.log('Admin account promoted');
+
+  // Only the configured owner keeps admin access.
+  await pool.query("UPDATE users SET role = 'user' WHERE role = 'admin' AND username <> $1", [adminCredentials().username]);
 }
 
 async function initCategories() {
@@ -92,6 +119,8 @@ async function ensureInitialized() {
 module.exports = {
   pool,
   ensureInitialized,
+  ensureAdminUser,
+  adminCredentials,
   requireAuthJWT,
   requireAdminJWT,
   hashPassword,

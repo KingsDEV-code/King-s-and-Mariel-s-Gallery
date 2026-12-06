@@ -61,8 +61,8 @@ Create a `.env` file with the following variables:
 NODE_ENV=development
 PORT=3000
 JWT_SECRET=your_jwt_secret_here_change_in_production
-ADMIN_USERNAME=Loveyy
-ADMIN_PASSWORD=March162024
+ADMIN_USERNAME=kingsdev
+ADMIN_PASSWORD=march162024
 DATABASE_URL=postgresql://user:password@host:port/database
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
@@ -139,8 +139,8 @@ Visit `http://localhost:3000` in your browser.
 ### 4. Admin Credentials
 
 ```
-Username: Loveyy
-Password: March162024
+Username: kingsdev
+Password: march162024
 ```
 
 ## Vercel Deployment
@@ -191,8 +191,8 @@ In your Vercel project settings, add these environment variables:
 ```
 NODE_ENV=production
 JWT_SECRET=your_secure_jwt_secret
-ADMIN_USERNAME=Loveyy
-ADMIN_PASSWORD=March162024
+ADMIN_USERNAME=kingsdev
+ADMIN_PASSWORD=march162024
 DATABASE_URL=postgresql://user:password@host:port/database
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key

@@ -15,17 +15,10 @@
         <li><a href="/admin-login">Admin</a></li>
       <% } %>
     </ul>
-    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">&#9776;</button>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false" onclick="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
   </div>
 </nav>
-
-<script>
-  function toggleMobileMenu() {
-    document.getElementById('navLinks').classList.toggle('active');
-  }
-
-  function logout() {
-    fetch('/api/logout', { method: 'POST' })
-      .then(() => window.location.href = '/');
-  }
-</script>
